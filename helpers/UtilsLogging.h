@@ -19,8 +19,9 @@
 
 #pragma once
 
-#include <core/Trace.h>
 #include <syscall.h>
+
+#include <messaging/messaging.h>
 
 namespace Utils
 {
