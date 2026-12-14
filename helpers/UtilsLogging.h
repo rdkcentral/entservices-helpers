@@ -22,6 +22,7 @@
 #include <syscall.h>
 #include <core/Serialization.h>
 #include <messaging/TraceCategories.h>
+#include <messaging/TraceControl.h>
 
 namespace Utils
 {
