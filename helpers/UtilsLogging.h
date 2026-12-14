@@ -21,9 +21,9 @@
 
 #include <syscall.h>
 #include <core/Serialization.h>
+#include <core/Messaging.h>
 #include <messaging/Control.h>
 #include <messaging/MessageUnit.h>
-#include <messaging/TextMessage.h>
 #include <messaging/TraceCategories.h>
 #include <messaging/TraceControl.h>
 namespace Utils
