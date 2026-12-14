@@ -1143,6 +1143,7 @@ private:
         const auto tHandles = std::chrono::steady_clock::now();
         std::map<std::string, int32_t> newVpHandles;
         std::map<std::string, int32_t> newAudioHandles;
+        std::map<std::string, int32_t> newDisplayHandles;
         std::vector<int32_t>           newVdHandles;
         {
             auto* vp = AcquireSubInterface<Exchange::IDeviceSettingsVideoPort>();
@@ -1157,6 +1158,29 @@ private:
                     }
                 }
                 vp->Release();
+            }
+        }
+        {
+            auto* display = AcquireSubInterface<Exchange::IDeviceSettingsDisplay>();
+            if (display != nullptr) {
+                std::vector<VideoPortEntry> entries;
+                if (newVp.getVideoPortEntries(entries)) {
+                    for (const VideoPortEntry& e : entries) {
+                        int32_t handle = INVALID_DS_HANDLE;
+                        const auto portType =
+                            static_cast<Exchange::IDeviceSettingsDisplay::DisplayPortType>(e.type);
+                        const Core::hresult hrc = display->GetDisplay(portType, e.index, handle);
+                        if (hrc == Core::ERROR_NONE && handle != INVALID_DS_HANDLE) {
+                            newDisplayHandles[e.name] = handle;
+                            LOGINFO("%s: Display '%s' -> handle=%d",
+                                    _logTag.c_str(), e.name.c_str(), handle);
+                        } else {
+                            LOGERR("%s: GetDisplay '%s' failed: %u",
+                                   _logTag.c_str(), e.name.c_str(), hrc);
+                        }
+                    }
+                }
+                display->Release();
             }
         }
         {
@@ -1198,13 +1222,15 @@ private:
             _fpConfigStore      = std::move(newFp);
             _videoPortHandles   = std::move(newVpHandles);
             _audioPortHandles   = std::move(newAudioHandles);
+            _displayHandles     = std::move(newDisplayHandles);
             _videoDeviceHandles = std::move(newVdHandles);
             _configLoaded.store(true, std::memory_order_release);
         }
 
         LOGINFO("%s: getConfig=%" PRId64 "ms stores=%" PRId64 "ms handles=%" PRId64 "ms total=%" PRId64 "ms | "
                 "videoPortTypes=%zu videoPorts=%zu videoPortResolutions=%zu "
-                "audioTypes=%zu audioPorts=%zu videoConfigs=%zu "
+                "videoPortHandles=%zu displayHandles=%zu "
+                "audioTypes=%zu audioPorts=%zu audioPortHandles=%zu videoConfigs=%zu "
                 "indicators=%zu colors=%zu textDisplays=%zu colorBindings=%zu",
             _logTag.c_str(), msGetConfig, msStores,
             std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -1212,7 +1238,8 @@ private:
             std::chrono::duration_cast<std::chrono::milliseconds>(
                 std::chrono::steady_clock::now() - tTotal).count(),
             _vpConfigStore.typeConfigs.size(),    _vpConfigStore.portConfigs.size(),  _vpConfigStore.resolutions.size(),
-            _audioConfigStore.typeConfigs.size(), _audioConfigStore.portConfigs.size(),
+            _videoPortHandles.size(),             _displayHandles.size(),
+            _audioConfigStore.typeConfigs.size(), _audioConfigStore.portConfigs.size(), _audioPortHandles.size(),
             _vdConfigStore.deviceConfigs.size(),
             _fpConfigStore.indicators.size(),     _fpConfigStore.colors.size(),
             _fpConfigStore.textDisplays.size(),   _fpConfigStore.colorBindings.size());
