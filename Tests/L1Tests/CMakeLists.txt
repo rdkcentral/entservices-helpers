@@ -27,6 +27,7 @@ find_package(${NAMESPACE}Plugins REQUIRED)
 
 set (TEST_SRC
     # tests/test_UtilsFile.cpp
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../helpers/Module.cpp"
 )
 
 set (TEST_LIB
