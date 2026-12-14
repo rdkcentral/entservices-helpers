@@ -20,6 +20,8 @@
 #pragma once
 
 #include <syscall.h>
+#include <core/Serialization.h>
+#include <messaging/TraceCategories.h>
 
 namespace Utils
 {
