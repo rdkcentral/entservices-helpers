@@ -26,6 +26,7 @@ set(PLUGIN_NAME Helpers)
 set(MODULE_NAME ${NAMESPACE}${PLUGIN_NAME})
 
 option(ENABLE_OPENTELEMETRY "Enable OpenTelemetry support" OFF)
+option(ENABLE_HELPER_TOOL "Build the HelperTool executable (prints plugin version by callsign)" OFF)
 
 find_package(${NAMESPACE}Plugins REQUIRED)
 find_package(CompileSettingsDebug CONFIG REQUIRED)
@@ -37,6 +38,10 @@ target_include_directories(${MODULE_NAME}
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<INSTALL_INTERFACE:include/${STORAGE_DIRECTORY}/helpers>)
+
+if(ENABLE_HELPER_TOOL)
+    add_subdirectory(tool)
+endif()
 
 # ---- Install shared library --------------------------------------------------
 install(TARGETS ${MODULE_NAME}
