@@ -88,8 +88,8 @@ private:
 }
 }
 
-#define LOGTRACE(fmt, ...) TRACE_GLOBAL(Utils::Logging::Trace, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
-#define LOGDBG(fmt, ...) TRACE_GLOBAL(Utils::Logging::Debug, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
+#define LOGTRACE(fmt, ...) TRACE_GLOBAL(::Utils::Logging::Trace, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
+#define LOGDBG(fmt, ...) TRACE_GLOBAL(::Utils::Logging::Debug, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
 #define LOGINFO(fmt, ...) TRACE_GLOBAL(WPEFramework::Trace::Information, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
 #define LOGWARN(fmt, ...) TRACE_GLOBAL(WPEFramework::Trace::Warning, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
 #define LOGERR(fmt, ...) TRACE_GLOBAL(WPEFramework::Trace::Error, (_T("[%d] " fmt), (int)syscall(SYS_gettid), ##__VA_ARGS__))
